@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}About Us – JobPortal{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);padding:4rem 0;text-align:center;">
+  <div class="container">
+    <h1 style="font-family:var(--font-display);color:#fff;font-size:2.5rem;font-weight:700;">About JobPortal</h1>
+    <p style="color:rgba(255,255,255,.75);font-size:1.1rem;max-width:600px;margin:.75rem auto 0;">Pakistan's most modern and trusted job platform, connecting talent with opportunity since 2024.</p>
+  </div>
+</div>
+<div class="container py-5">
+  <div class="row g-5 align-items-center mb-5">
+    <div class="col-md-6">
+      <h2 class="section-title">Our Mission</h2>
+      <p class="text-muted" style="line-height:1.8;">JobPortal was built with one goal: to make finding the right job — and the right candidate — as simple and efficient as possible. We believe everyone deserves work they love, and every company deserves a team that drives results.</p>
+      <p class="text-muted" style="line-height:1.8;">We provide a modern, transparent, and fair platform where candidates and employers can connect directly, without friction or gatekeeping.</p>
+    </div>
+    <div class="col-md-6">
+      <div class="row g-3">
+        <div class="col-6"><div class="stat-card text-center"><div class="stat-value">50K+</div><div class="stat-label">Registered Candidates</div></div></div>
+        <div class="col-6"><div class="stat-card text-center"><div class="stat-value">5K+</div><div class="stat-label">Companies Hiring</div></div></div>
+        <div class="col-6"><div class="stat-card text-center"><div class="stat-value">100K+</div><div class="stat-label">Jobs Posted</div></div></div>
+        <div class="col-6"><div class="stat-card text-center"><div class="stat-value">30K+</div><div class="stat-label">Successful Hires</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header text-center">
+    <h2 class="section-title">Why Choose Us</h2>
+    <p class="section-subtitle">Built for Pakistan's growing workforce</p>
+  </div>
+  <div class="row g-4 mb-5">
+    {% for item in "1234"|make_list %}
+    <div class="col-md-3">
+      <div class="card p-4 text-center h-100">
+        {% if forloop.counter == 1 %}<i class="fas fa-bolt fa-2x text-primary mb-3"></i><h6 class="fw-700">Fast & Easy</h6><p class="text-muted" style="font-size:.85rem;">Apply to jobs in seconds with your saved profile and resume.</p>
+        {% elif forloop.counter == 2 %}<i class="fas fa-shield-alt fa-2x text-success mb-3"></i><h6 class="fw-700">Verified Companies</h6><p class="text-muted" style="font-size:.85rem;">All employers are reviewed and verified for your safety.</p>
+        {% elif forloop.counter == 3 %}<i class="fas fa-bell fa-2x text-warning mb-3"></i><h6 class="fw-700">Smart Alerts</h6><p class="text-muted" style="font-size:.85rem;">Get notified instantly when a matching job is posted.</p>
+        {% else %}<i class="fas fa-headset fa-2x text-info mb-3"></i><h6 class="fw-700">24/7 Support</h6><p class="text-muted" style="font-size:.85rem;">Our team is always ready to help candidates and employers.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

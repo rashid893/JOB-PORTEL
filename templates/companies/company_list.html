@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Companies – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item active">Companies</li></ol></div></div>
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h4 class="page-title mb-0">Browse Companies</h4>
+    <form class="d-flex gap-2" method="get">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Search companies…" value="{{ q }}"/>
+      <select name="industry" class="form-select form-select-sm" style="width:180px;">
+        <option value="">All Industries</option>
+        {% for ind in industries %}<option value="{{ ind.slug }}" {% if industry_filter == ind.slug %}selected{% endif %}>{{ ind.name }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+  <div class="row g-3">
+    {% for company in companies %}
+    <div class="col-lg-3 col-md-4 col-6">
+      <a href="{% url 'companies:company_detail' company.slug %}" style="text-decoration:none;">
+        <div class="company-card h-100">
+          <img src="{{ company.get_logo_url }}" class="company-logo" alt="{{ company.name }}"/>
+          <h6>{{ company.name }}</h6>
+          <div class="company-industry">{{ company.industry.name|default:"Company" }}</div>
+          {% if company.headquarters %}<div class="text-muted mb-1" style="font-size:.78rem;"><i class="fas fa-map-marker-alt me-1"></i>{{ company.headquarters }}</div>{% endif %}
+          <span class="jobs-count">{{ company.get_active_jobs_count }} open jobs</span>
+          {% if company.is_verified %}<div class="mt-1"><small class="text-primary"><i class="fas fa-check-circle me-1"></i>Verified</small></div>{% endif %}
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="col-12 empty-state"><i class="fas fa-building"></i><p>No companies found.</p></div>
+    {% endfor %}
+  </div>
+  {% if companies.has_other_pages %}
+  <nav class="mt-4"><ul class="pagination justify-content-center">
+    {% if companies.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ companies.previous_page_number }}&q={{ q }}">‹</a></li>{% endif %}
+    {% for n in companies.paginator.page_range %}<li class="page-item {% if companies.number == n %}active{% endif %}"><a class="page-link" href="?page={{ n }}&q={{ q }}">{{ n }}</a></li>{% endfor %}
+    {% if companies.has_next %}<li class="page-item"><a class="page-link" href="?page={{ companies.next_page_number }}&q={{ q }}">›</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

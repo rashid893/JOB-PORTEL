@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block newsletter %}{% endblock %}
+{% block title %}My Profile – JobPortal{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card p-4 text-center mb-4">
+        <img src="{{ request.user.get_profile_picture_url }}" class="avatar-xl mx-auto mb-3"/>
+        <h5 class="fw-700 mb-0">{{ request.user.get_full_name }}</h5>
+        {% if profile.position %}<p class="text-muted mb-1">{{ profile.position }}{% if profile.department %} · {{ profile.department }}{% endif %}</p>{% endif %}
+        <p class="text-muted mb-3" style="font-size:.85rem;"><i class="fas fa-envelope me-1"></i>{{ request.user.email }}</p>
+        {% if profile.company %}
+        <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
+          <img src="{{ profile.company.get_logo_url }}" style="width:36px;height:36px;border-radius:8px;border:1px solid var(--border);"/>
+          <a href="{% url 'companies:company_detail' profile.company.slug %}" class="fw-600">{{ profile.company.name }}</a>
+        </div>
+        {% endif %}
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+          <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit Profile</a>
+          {% if profile.company %}<a href="{% url 'companies:edit_company' profile.company.slug %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-building me-1"></i>Edit Company</a>
+          {% else %}<a href="{% url 'companies:create_company' %}" class="btn btn-outline-success btn-sm"><i class="fas fa-plus me-1"></i>Create Company</a>{% endif %}
+          <a href="{% url 'dashboard:employer_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-th-large me-1"></i>Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

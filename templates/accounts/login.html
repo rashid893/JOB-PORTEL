@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block newsletter %}{% endblock %}
+{% block title %}Login – JobPortal{% endblock %}
+
+{% block content %}
+<div style="min-height:80vh;background:var(--bg-light);display:flex;align-items:center;padding:2rem 0;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <a href="{% url 'core:home' %}" class="navbar-brand" style="font-size:1.8rem;">Job<span style="color:var(--secondary)">Portal</span></a>
+          <p class="text-muted mt-1">Welcome back! Log in to continue.</p>
+        </div>
+        <div class="form-card">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="username" class="form-control" placeholder="you@email.com" value="{{ form.username.value|default:'' }}" required/>
+              {% if form.username.errors %}<div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between">
+                <label class="form-label">Password</label>
+                <a href="{% url 'accounts:password_reset' %}" class="text-muted" style="font-size:.82rem;">Forgot password?</a>
+              </div>
+              <input type="password" name="password" class="form-control" placeholder="Your password" required/>
+              {% if form.non_field_errors %}<div class="invalid-feedback d-block">{{ form.non_field_errors.0 }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">Sign In</button>
+          </form>
+          <hr class="divider"/>
+          <p class="text-center text-muted mb-0" style="font-size:.9rem;">
+            Don't have an account? <a href="{% url 'accounts:register' %}" class="fw-600">Sign up free</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

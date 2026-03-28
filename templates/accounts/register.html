@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block newsletter %}{% endblock %}
+{% block title %}Create Account – JobPortal{% endblock %}
+
+{% block content %}
+<div style="min-height:85vh;background:var(--bg-light);padding:2.5rem 0;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+          <a href="{% url 'core:home' %}" class="navbar-brand" style="font-size:1.8rem;">Job<span style="color:var(--secondary)">Portal</span></a>
+          <p class="text-muted mt-1">Create your free account in seconds.</p>
+        </div>
+        <div class="form-card">
+          <!-- Role selector -->
+          <div class="mb-4">
+            <label class="form-label d-block mb-2">I am a…</label>
+            <div class="d-flex gap-3">
+              <label class="flex-fill" style="cursor:pointer;">
+                <input type="radio" name="role_preview" value="candidate" class="d-none role-radio" checked/>
+                <div class="role-pill text-center p-3 border rounded-xl active-role" id="pill-candidate" onclick="selectRole('candidate')">
+                  <i class="fas fa-user-tie d-block mb-1 fs-4 text-primary"></i>
+                  <span class="fw-600" style="font-size:.9rem;">Job Seeker</span>
+                </div>
+              </label>
+              <label class="flex-fill" style="cursor:pointer;">
+                <input type="radio" name="role_preview" value="employer" class="d-none role-radio"/>
+                <div class="role-pill text-center p-3 border rounded-xl" id="pill-employer" onclick="selectRole('employer')">
+                  <i class="fas fa-building d-block mb-1 fs-4 text-success"></i>
+                  <span class="fw-600" style="font-size:.9rem;">Employer</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <form method="post" id="register-form">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label">First Name</label>
+                <input type="text" name="first_name" class="form-control" value="{{ form.first_name.value|default:'' }}" required/>
+                {% if form.first_name.errors %}<div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="last_name" class="form-control" value="{{ form.last_name.value|default:'' }}" required/>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}" required/>
+                {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Password</label>
+                <input type="password" name="password1" class="form-control" required/>
+                {% if form.password1.errors %}<div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="password2" class="form-control" required/>
+                {% if form.password2.errors %}<div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+            <input type="hidden" name="role" id="role-field" value="candidate"/>
+            {% if form.non_field_errors %}<div class="alert alert-danger mt-3 py-2">{{ form.non_field_errors.0 }}</div>{% endif %}
+            <button type="submit" class="btn btn-primary w-100 btn-lg mt-4">Create Account</button>
+          </form>
+
+          <hr class="divider"/>
+          <p class="text-center text-muted mb-0" style="font-size:.9rem;">
+            Already have an account? <a href="{% url 'accounts:login' %}" class="fw-600">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function selectRole(role) {
+  document.getElementById('role-field').value = role;
+  ['candidate','employer'].forEach(function(r) {
+    const pill = document.getElementById('pill-'+r);
+    if (r === role) { pill.style.borderColor='var(--primary)'; pill.style.background='var(--primary-light)'; }
+    else { pill.style.borderColor='var(--border)'; pill.style.background=''; }
+  });
+}
+selectRole('candidate');
+</script>
+{% endblock %}
+{% endblock %}

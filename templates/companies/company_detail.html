@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+{% block title %}{{ company.name }} – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'companies:company_list' %}">Companies</a></li>
+      <li class="breadcrumb-item active">{{ company.name }}</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Company Header -->
+<div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);padding:3rem 0;">
+  <div class="container">
+    <div class="d-flex gap-4 align-items-center flex-wrap">
+      <img src="{{ company.get_logo_url }}" alt="{{ company.name }}"
+           style="width:100px;height:100px;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.1);padding:10px;border:1px solid rgba(255,255,255,.2);"/>
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h1 style="color:#fff;font-family:var(--font-display);font-size:2rem;font-weight:700;margin:0;">{{ company.name }}</h1>
+          {% if company.is_verified %}<span style="background:#10b981;color:#fff;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:6px;"><i class="fas fa-check me-1"></i>Verified</span>{% endif %}
+          {% if company.is_featured %}<span style="background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:6px;">⭐ Featured</span>{% endif %}
+        </div>
+        {% if company.industry %}<p style="color:rgba(255,255,255,.7);margin-bottom:.75rem;">{{ company.industry.name }}</p>{% endif %}
+        <div class="d-flex flex-wrap gap-2">
+          {% if company.headquarters %}<span class="detail-meta-pill"><i class="fas fa-map-marker-alt"></i>{{ company.headquarters }}</span>{% endif %}
+          {% if company.company_size %}<span class="detail-meta-pill"><i class="fas fa-users"></i>{{ company.get_company_size_display }}</span>{% endif %}
+          {% if company.founded_year %}<span class="detail-meta-pill"><i class="fas fa-calendar"></i>Founded {{ company.founded_year }}</span>{% endif %}
+          {% if company.website %}<a href="{{ company.website }}" target="_blank" class="detail-meta-pill" style="text-decoration:none;"><i class="fas fa-globe"></i>Website</a>{% endif %}
+        </div>
+      </div>
+      <div class="ms-auto d-none d-md-block text-end">
+        <div style="color:#fff;font-size:2rem;font-weight:800;">{{ company.get_active_jobs_count }}</div>
+        <div style="color:rgba(255,255,255,.6);">Open Positions</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Main -->
+    <div class="col-lg-8">
+      {% if company.description %}
+      <div class="card p-4 mb-4">
+        <h5 class="fw-700 mb-3" style="border-left:3px solid var(--primary);padding-left:.75rem;">About {{ company.name }}</h5>
+        <div style="line-height:1.8;color:var(--text-main);">{{ company.description|linebreaks }}</div>
+      </div>
+      {% endif %}
+
+      <!-- Active Jobs -->
+      <div class="card p-4">
+        <h5 class="fw-700 mb-3" style="border-left:3px solid var(--primary);padding-left:.75rem;">Open Positions</h5>
+        {% if active_jobs %}
+        <div class="d-flex flex-column gap-3">
+          {% for job in active_jobs %}
+          <div class="job-card">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="job-title mb-1"><a href="{% url 'jobs:job_detail' job.slug %}">{{ job.title }}</a></h6>
+                <div class="job-meta">
+                  <span class="badge-meta"><i class="fas fa-clock"></i>{{ job.get_job_type_display }}</span>
+                  <span class="badge-meta"><i class="fas fa-wifi"></i>{{ job.get_work_mode_display }}</span>
+                  <span class="badge-meta"><i class="fas fa-map-marker-alt"></i>{{ job.location|default:job.location_text|default:"Remote" }}</span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="salary mb-1">{{ job.get_salary_display_str }}</div>
+                <a href="{% url 'jobs:job_detail' job.slug %}" class="btn btn-primary btn-sm">Apply Now</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-briefcase"></i><p>No open positions at the moment.</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4" style="position:sticky;top:80px;">
+        <h6 class="fw-700 mb-3">Company Info</h6>
+        <div class="d-flex flex-column gap-2" style="font-size:.87rem;">
+          {% if company.industry %}<div class="d-flex gap-2"><i class="fas fa-industry text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Industry</span>{{ company.industry.name }}</div></div>{% endif %}
+          {% if company.company_size %}<div class="d-flex gap-2"><i class="fas fa-users text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Company Size</span>{{ company.get_company_size_display }}</div></div>{% endif %}
+          {% if company.headquarters %}<div class="d-flex gap-2"><i class="fas fa-map-marker-alt text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Headquarters</span>{{ company.headquarters }}</div></div>{% endif %}
+          {% if company.founded_year %}<div class="d-flex gap-2"><i class="fas fa-calendar text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Founded</span>{{ company.founded_year }}</div></div>{% endif %}
+          {% if company.website %}<div class="d-flex gap-2"><i class="fas fa-globe text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Website</span><a href="{{ company.website }}" target="_blank" rel="nofollow">{{ company.website|truncatechars:30 }}</a></div></div>{% endif %}
+          {% if company.email %}<div class="d-flex gap-2"><i class="fas fa-envelope text-primary mt-1"></i><div><span class="text-muted d-block" style="font-size:.75rem;">Email</span>{{ company.email }}</div></div>{% endif %}
+        </div>
+
+        {% if company.linkedin_url or company.twitter_url or company.facebook_url %}
+        <hr class="divider"/>
+        <h6 class="fw-700 mb-2">Follow Us</h6>
+        <div class="d-flex gap-2">
+          {% if company.linkedin_url %}<a href="{{ company.linkedin_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"><i class="fab fa-linkedin-in"></i></a>{% endif %}
+          {% if company.twitter_url %}<a href="{{ company.twitter_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"><i class="fab fa-twitter"></i></a>{% endif %}
+          {% if company.facebook_url %}<a href="{{ company.facebook_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;"><i class="fab fa-facebook-f"></i></a>{% endif %}
+        </div>
+        {% endif %}
+
+        {% if request.user.is_authenticated and request.user.is_employer and request.user.employer_profile.company == company %}
+        <hr class="divider"/>
+        <a href="{% url 'companies:edit_company' company.slug %}" class="btn btn-outline-primary w-100 btn-sm"><i class="fas fa-edit me-1"></i>Edit Company Profile</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

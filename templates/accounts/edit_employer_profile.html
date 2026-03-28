@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block newsletter %}{% endblock %}
+{% block title %}Edit Profile – JobPortal{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="form-card">
+        <h4 class="fw-700 mb-4">Edit Employer Profile</h4>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12 text-center">
+              <img src="{{ request.user.get_profile_picture_url }}" id="profile-pic-preview" class="avatar-xl mb-2"/>
+              <div><label class="btn btn-sm btn-outline-primary"><i class="fas fa-camera me-1"></i>Change Photo<input type="file" name="profile_picture" class="d-none" accept="image/*"/></label></div>
+            </div>
+            <div class="col-md-6"><label class="form-label">First Name</label><input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}"/></div>
+            <div class="col-md-6"><label class="form-label">Last Name</label><input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}"/></div>
+            <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ request.user.phone }}"/></div>
+            <div class="col-md-6"><label class="form-label">Position / Title</label><input type="text" name="position" class="form-control" value="{{ profile_form.position.value|default:'' }}" placeholder="e.g. HR Manager"/></div>
+            <div class="col-md-6"><label class="form-label">Department</label><input type="text" name="department" class="form-control" value="{{ profile_form.department.value|default:'' }}" placeholder="e.g. Human Resources"/></div>
+          </div>
+          <hr class="divider"/>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-1"></i>Save Changes</button>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block newsletter %}{% endblock %}
+{% block title %}Edit Profile – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profile</a></li><li class="breadcrumb-item active">Edit</li></ol></div></div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="form-card">
+        <h4 class="fw-700 mb-4">Edit Your Profile</h4>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <h6 class="fw-700 text-muted text-uppercase mb-3" style="font-size:.78rem;letter-spacing:.5px;">Personal Info</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-12 text-center">
+              <img src="{{ request.user.get_profile_picture_url }}" id="profile-pic-preview" class="avatar-xl mb-2"/>
+              <div><label class="btn btn-sm btn-outline-primary"><i class="fas fa-camera me-1"></i>Change Photo<input type="file" name="profile_picture" class="d-none" accept="image/*"/></label></div>
+            </div>
+            <div class="col-md-6"><label class="form-label">First Name</label><input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}"/></div>
+            <div class="col-md-6"><label class="form-label">Last Name</label><input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}"/></div>
+            <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ request.user.phone }}"/></div>
+          </div>
+
+          <h6 class="fw-700 text-muted text-uppercase mb-3" style="font-size:.78rem;letter-spacing:.5px;">Professional Info</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-12"><label class="form-label">Professional Headline</label><input type="text" name="headline" class="form-control" value="{{ profile_form.headline.value|default:'' }}" placeholder="e.g. Senior Full Stack Developer | Django Expert"/></div>
+            <div class="col-12"><label class="form-label">Bio / Summary</label><textarea name="bio" class="form-control" rows="4" placeholder="Tell employers about yourself…">{{ profile_form.bio.value|default:'' }}</textarea></div>
+            <div class="col-md-6"><label class="form-label">Current Location</label><input type="text" name="current_location" class="form-control" value="{{ profile_form.current_location.value|default:'' }}" placeholder="e.g. Lahore, Pakistan"/></div>
+            <div class="col-md-6"><label class="form-label">Expected Salary (USD/mo)</label><input type="number" name="expected_salary" class="form-control" value="{{ profile_form.expected_salary.value|default:'' }}"/></div>
+            <div class="col-md-6"><label class="form-label">LinkedIn URL</label><input type="url" name="linkedin_url" class="form-control" value="{{ profile_form.linkedin_url.value|default:'' }}"/></div>
+            <div class="col-md-6"><label class="form-label">GitHub URL</label><input type="url" name="github_url" class="form-control" value="{{ profile_form.github_url.value|default:'' }}"/></div>
+            <div class="col-md-6"><label class="form-label">Portfolio URL</label><input type="url" name="portfolio_url" class="form-control" value="{{ profile_form.portfolio_url.value|default:'' }}"/></div>
+            <div class="col-md-6">
+              <label class="form-label">Availability</label>
+              <div class="mt-1">
+                <label class="filter-check"><input type="checkbox" name="is_available" {% if profile_form.is_available.value %}checked{% endif %}/> Available for opportunities</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Resume / CV <span class="text-muted fw-400">(PDF, DOC, DOCX)</span></label>
+              <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx"/>
+              {% if profile_form.resume.value %}<div class="form-text"><i class="fas fa-check-circle text-success me-1"></i>Resume uploaded. Upload a new one to replace it.</div>{% endif %}
+            </div>
+          </div>
+
+          <hr class="divider"/>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-1"></i>Save Changes</button>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

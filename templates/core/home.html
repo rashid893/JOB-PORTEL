@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}JobPortal – Find Your Dream Job in Pakistan{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge fade-up"><i class="fas fa-bolt"></i> #1 Job Portal in Pakistan</div>
+        <h1 class="hero-title fade-up fade-up-delay-1">Find the <span>Perfect Job</span><br>That Fits Your Life</h1>
+        <p class="hero-subtitle fade-up fade-up-delay-2">Discover {{ total_jobs|intcomma }}+ job opportunities across Pakistan and globally. Connect with top employers and land your dream role.</p>
+
+        <form method="get" action="{% url 'jobs:job_list' %}" class="hero-search-box fade-up fade-up-delay-3">
+          <input type="text" name="q" placeholder="Job title, skill, or keyword…" value="{{ request.GET.q }}"/>
+          <input type="text" name="location" placeholder="City or location…"/>
+          <button type="submit" class="btn-search"><i class="fas fa-search me-1"></i>Search Jobs</button>
+        </form>
+
+        <div class="hero-stats fade-up">
+          <div class="hero-stat"><strong>{{ total_jobs|intcomma }}+</strong>Live Jobs</div>
+          <div class="hero-stat"><strong>{{ total_companies|intcomma }}+</strong>Companies</div>
+          <div class="hero-stat"><strong>50K+</strong>Candidates</div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div style="position:relative;">
+          <div style="width:340px;height:340px;background:rgba(255,255,255,.06);border-radius:50%;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;">
+            <div style="width:260px;height:260px;background:rgba(255,255,255,.08);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+              <i class="fas fa-briefcase" style="font-size:6rem;color:rgba(255,255,255,.2);"></i>
+            </div>
+          </div>
+          <!-- Floating cards -->
+          <div style="position:absolute;top:20px;right:-20px;background:#fff;border-radius:12px;padding:.75rem 1rem;box-shadow:0 8px 32px rgba(0,0,0,.2);min-width:160px;">
+            <div style="font-size:.7rem;color:#64748b;font-weight:600;">NEW OPENING</div>
+            <div style="font-weight:700;color:#0f172a;font-size:.9rem;">Senior Developer</div>
+            <div style="font-size:.78rem;color:#2563eb;">Google · Remote</div>
+          </div>
+          <div style="position:absolute;bottom:30px;left:-30px;background:#fff;border-radius:12px;padding:.75rem 1rem;box-shadow:0 8px 32px rgba(0,0,0,.2);min-width:150px;">
+            <div style="font-size:.7rem;color:#64748b;font-weight:600;">🎉 HIRED TODAY</div>
+            <div style="font-weight:700;color:#0f172a;font-size:.9rem;">50+ candidates</div>
+            <div style="font-size:.78rem;color:#10b981;">Successfully placed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── JOB CATEGORIES ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">Browse by Category</h2>
+      <p class="section-subtitle">Find the perfect job in your field of expertise</p>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-lg-3 col-md-4 col-6">
+        <a href="{% url 'jobs:job_category' cat.slug %}" style="text-decoration:none;">
+          <div class="category-card">
+            <i class="{{ cat.icon|default:'fas fa-briefcase' }} cat-icon"></i>
+            <h6>{{ cat.name }}</h6>
+            <small>{{ cat.job_count }} open positions</small>
+          </div>
+        </a>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted py-4">No categories yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURED JOBS ── -->
+{% if featured_jobs %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end section-header">
+      <div>
+        <h2 class="section-title">Featured Jobs</h2>
+        <p class="section-subtitle mb-0">Handpicked opportunities from top employers</p>
+      </div>
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-outline-primary btn-sm d-none d-md-flex">View All <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for job in featured_jobs %}
+      <div class="col-lg-4 col-md-6">
+        {% include 'partials/job_card.html' with job=job %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── LATEST JOBS ── -->
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end section-header">
+      <div>
+        <h2 class="section-title">Latest Job Openings</h2>
+        <p class="section-subtitle mb-0">Fresh opportunities posted daily</p>
+      </div>
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-outline-primary btn-sm d-none d-md-flex">View All <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for job in latest_jobs %}
+      <div class="col-lg-6">
+        <div class="job-card">
+          <div class="d-flex gap-3 align-items-start">
+            <img src="{{ job.company.get_logo_url }}" class="company-logo" alt="{{ job.company.name }}"/>
+            <div class="flex-1 min-width-0">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="job-title mb-0"><a href="{% url 'jobs:job_detail' job.slug %}">{{ job.title }}</a></h6>
+                  <span class="company-name">{{ job.company.name }}</span>
+                </div>
+                <div class="d-flex gap-1 ms-2">
+                  {% if job.is_featured %}<span class="badge-featured">Featured</span>{% endif %}
+                  {% if job.is_urgent %}<span class="badge-urgent">Urgent</span>{% endif %}
+                </div>
+              </div>
+              <div class="job-meta">
+                <span class="badge-meta"><i class="fas fa-map-marker-alt"></i>{{ job.location|default:job.location_text|default:"Remote" }}</span>
+                <span class="badge-meta"><i class="fas fa-clock"></i>{{ job.get_job_type_display }}</span>
+                <span class="badge-meta"><i class="fas fa-wifi"></i>{{ job.get_work_mode_display }}</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="salary">{{ job.get_salary_display_str }}</span>
+                <span class="posted-time">{{ job.created_at|timesince }} ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-primary btn-lg"><i class="fas fa-search me-2"></i>Explore All Jobs</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── TOP COMPANIES ── -->
+{% if featured_companies %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">Top Hiring Companies</h2>
+      <p class="section-subtitle">Work with the best companies in the industry</p>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for company in featured_companies %}
+      <div class="col-lg-2 col-md-3 col-4">
+        <a href="{% url 'companies:company_detail' company.slug %}" style="text-decoration:none;">
+          <div class="company-card">
+            <img src="{{ company.get_logo_url }}" class="company-logo" alt="{{ company.name }}"/>
+            <h6>{{ company.name }}</h6>
+            <span class="jobs-count">{{ company.get_active_jobs_count }} jobs</span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'companies:company_list' %}" class="btn btn-outline-primary">View All Companies</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">Get hired in 3 simple steps</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4">
+          <div style="width:72px;height:72px;background:var(--primary-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;"><i class="fas fa-user-plus fa-xl text-primary"></i></div>
+          <h5 class="fw-700 mb-2">Create Your Profile</h5>
+          <p class="text-muted" style="font-size:.9rem;">Sign up for free and build your professional profile with your skills, experience, and resume.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4">
+          <div style="width:72px;height:72px;background:#f0fdf4;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;"><i class="fas fa-search fa-xl text-success"></i></div>
+          <h5 class="fw-700 mb-2">Find the Right Job</h5>
+          <p class="text-muted" style="font-size:.9rem;">Search and filter thousands of jobs by location, category, salary, and work type.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4">
+          <div style="width:72px;height:72px;background:#fffbeb;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;"><i class="fas fa-paper-plane fa-xl" style="color:var(--accent);"></i></div>
+          <h5 class="fw-700 mb-2">Apply & Get Hired</h5>
+          <p class="text-muted" style="font-size:.9rem;">Submit your application with one click and track your status in real time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+{% if testimonials %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header text-center">
+      <h2 class="section-title">What People Say</h2>
+      <p class="section-subtitle">Thousands of candidates and employers trust us</p>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+      <div class="col-md-6 col-lg-3">
+        <div class="testimonial-card">
+          <div class="stars">{% for i in "12345" %}{% if forloop.counter <= t.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+          <div class="quote">"</div>
+          <p>{{ t.content }}</p>
+          <div class="d-flex align-items-center gap-2">
+            {% if t.photo %}<img src="{{ t.photo.url }}" class="avatar" alt="{{ t.name }}"/>{% else %}<div class="avatar d-flex align-items-center justify-content-center" style="background:var(--primary-light);"><i class="fas fa-user text-primary" style="font-size:.8rem;"></i></div>{% endif %}
+            <div>
+              <div class="author-name">{{ t.name }}</div>
+              <div class="author-role">{{ t.role }}{% if t.company %} · {{ t.company }}{% endif %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── CTA BANNERS ── -->
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);border-radius:20px;padding:2.5rem;color:#fff;height:100%;">
+          <i class="fas fa-user-tie fa-2x mb-1" style="color:var(--accent);"></i>
+          <h4 class="fw-700 mt-2 mb-1" style="font-family:var(--font-display);">Looking for a Job?</h4>
+          <p style="color:rgba(255,255,255,.75);font-size:.9rem;margin-bottom:1.5rem;">Create your free profile, upload your resume, and apply to thousands of jobs with one click.</p>
+          <a href="{% url 'accounts:register' %}" class="btn btn-light fw-700"><i class="fas fa-arrow-right me-1"></i>Get Started Free</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div style="background:linear-gradient(135deg,#065f46,#047857);border-radius:20px;padding:2.5rem;color:#fff;height:100%;">
+          <i class="fas fa-building fa-2x mb-1" style="color:#6ee7b7;"></i>
+          <h4 class="fw-700 mt-2 mb-1" style="font-family:var(--font-display);">Hiring Talent?</h4>
+          <p style="color:rgba(255,255,255,.75);font-size:.9rem;margin-bottom:1.5rem;">Post jobs, search candidate profiles, and find the perfect hire faster than ever before.</p>
+          <a href="{% url 'jobs:post_job' %}" class="btn btn-light fw-700"><i class="fas fa-plus me-1"></i>Post a Job Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

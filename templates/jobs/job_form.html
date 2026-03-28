@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block newsletter %}{% endblock %}
+{% block title %}{{ action }} Job – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'dashboard:employer_dashboard' %}">Dashboard</a></li><li class="breadcrumb-item active">{{ action }} Job</li></ol></div></div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="form-card">
+        <h4 class="fw-700 mb-1">{{ action }} Job Posting</h4>
+        <p class="text-muted mb-4">Fill in all details to attract the right candidates.</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Job Title *</label><input type="text" name="title" class="form-control" value="{{ form.title.value|default:'' }}" required/></div>
+            <div class="col-md-6"><label class="form-label">Category</label>{{ form.category }}</div>
+            <div class="col-md-6"><label class="form-label">Industry</label>{{ form.industry }}</div>
+            <div class="col-md-4"><label class="form-label">Job Type</label>{{ form.job_type }}</div>
+            <div class="col-md-4"><label class="form-label">Work Mode</label>{{ form.work_mode }}</div>
+            <div class="col-md-4"><label class="form-label">Experience Level</label>{{ form.experience_level }}</div>
+            <div class="col-md-6"><label class="form-label">Education Required</label>{{ form.education_required }}</div>
+            <div class="col-md-6"><label class="form-label">Location (text)</label><input type="text" name="location_text" class="form-control" value="{{ form.location_text.value|default:'' }}" placeholder="e.g. Lahore, Pakistan or Remote"/></div>
+            <div class="col-md-3"><label class="form-label">Min Salary</label>{{ form.salary_min }}</div>
+            <div class="col-md-3"><label class="form-label">Max Salary</label>{{ form.salary_max }}</div>
+            <div class="col-md-3"><label class="form-label">Currency</label>{{ form.currency }}</div>
+            <div class="col-md-3"><label class="form-label">Vacancies</label>{{ form.vacancy_count }}</div>
+            <div class="col-md-6"><label class="form-label">Application Deadline</label>{{ form.application_deadline }}</div>
+            <div class="col-md-3"><label class="form-label">Status</label>{{ form.status }}</div>
+            <div class="col-md-3 d-flex align-items-end gap-3 pb-1">
+              <label class="filter-check"><input type="checkbox" name="is_featured" {% if form.is_featured.value %}checked{% endif %}/> Featured</label>
+              <label class="filter-check"><input type="checkbox" name="is_urgent" {% if form.is_urgent.value %}checked{% endif %}/> Urgent</label>
+            </div>
+            <div class="col-12"><label class="form-label">Job Description *</label>{{ form.description }}</div>
+            <div class="col-12"><label class="form-label">Responsibilities</label>{{ form.responsibilities }}</div>
+            <div class="col-12"><label class="form-label">Requirements</label>{{ form.requirements }}</div>
+            <div class="col-12"><label class="form-label">Benefits & Perks</label>{{ form.benefits }}</div>
+            <div class="col-md-6"><label class="form-label">SEO Meta Title</label>{{ form.meta_title }}</div>
+            <div class="col-md-6"><label class="form-label">SEO Meta Description</label>{{ form.meta_description }}</div>
+          </div>
+          <hr class="divider"/>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-1"></i>{{ action }} Job</button>
+            <a href="{% url 'dashboard:employer_dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_css %}<style>
+.form-card select, .form-card textarea { width:100%; }
+select.form-control, select { border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:.6rem .9rem; font-family:var(--font-main); font-size:.9rem; color:var(--text-main); background:var(--bg-white); }
+select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.12); outline:none; }
+</style>{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block newsletter %}{% endblock %}
+{% block title %}My Profile – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'dashboard:candidate_dashboard' %}">Dashboard</a></li><li class="breadcrumb-item active">My Profile</li></ol></div></div>
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Left: Profile card -->
+    <div class="col-lg-4">
+      <div class="card p-4 text-center mb-4" style="position:sticky;top:80px;">
+        <img src="{{ request.user.get_profile_picture_url }}" class="avatar-xl mx-auto mb-3" id="profile-pic-preview" style="border:3px solid var(--primary);"/>
+        <h5 class="fw-700 mb-0">{{ request.user.get_full_name }}</h5>
+        {% if profile.headline %}<p class="text-muted mb-2" style="font-size:.9rem;">{{ profile.headline }}</p>{% endif %}
+        {% if profile.current_location %}<p class="text-muted mb-3" style="font-size:.85rem;"><i class="fas fa-map-marker-alt me-1"></i>{{ profile.current_location }}</p>{% endif %}
+
+        <!-- Completion -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1"><span style="font-size:.8rem;font-weight:600;">Profile Completion</span><span style="font-size:.8rem;font-weight:700;color:var(--primary);">{{ profile.get_completion_percentage }}%</span></div>
+          <div class="completion-bar"><div class="completion-fill" style="width:{{ profile.get_completion_percentage }}%;"></div></div>
+        </div>
+
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary w-100 mb-2"><i class="fas fa-edit me-1"></i>Edit Profile</a>
+        {% if profile.resume %}<a href="{{ profile.resume.url }}" target="_blank" class="btn btn-outline-primary w-100"><i class="fas fa-download me-1"></i>Download Resume</a>{% endif %}
+
+        <hr class="divider"/>
+        <div class="d-flex justify-content-center gap-3">
+          {% if profile.linkedin_url %}<a href="{{ profile.linkedin_url }}" target="_blank" class="text-primary"><i class="fab fa-linkedin fa-lg"></i></a>{% endif %}
+          {% if profile.github_url %}<a href="{{ profile.github_url }}" target="_blank" class="text-dark"><i class="fab fa-github fa-lg"></i></a>{% endif %}
+          {% if profile.portfolio_url %}<a href="{{ profile.portfolio_url }}" target="_blank" class="text-success"><i class="fas fa-globe fa-lg"></i></a>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Details -->
+    <div class="col-lg-8">
+      <!-- Bio -->
+      {% if profile.bio %}
+      <div class="card p-4 mb-4">
+        <h6 class="fw-700 mb-2" style="border-left:3px solid var(--primary);padding-left:.75rem;">About Me</h6>
+        <p style="color:var(--text-main);line-height:1.75;">{{ profile.bio }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Skills -->
+      {% if profile.skills.all %}
+      <div class="card p-4 mb-4">
+        <h6 class="fw-700 mb-3" style="border-left:3px solid var(--primary);padding-left:.75rem;">Skills</h6>
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in profile.skills.all %}<span class="tag-pill">{{ skill.name }}</span>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Experience -->
+      {% if profile.experiences.all %}
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0" style="border-left:3px solid var(--primary);padding-left:.75rem;">Work Experience</h6>
+          <a href="{% url 'accounts:add_experience' %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Add</a>
+        </div>
+        {% for exp in profile.experiences.all %}
+        <div class="d-flex gap-3 mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="width:44px;height:44px;background:var(--primary-light);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-briefcase text-primary"></i></div>
+          <div class="flex-fill">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-700">{{ exp.job_title }}</div>
+                <div class="text-muted" style="font-size:.85rem;">{{ exp.company_name }}{% if exp.location %} · {{ exp.location }}{% endif %}</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted" style="font-size:.78rem;">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
+                <a href="{% url 'accounts:delete_experience' exp.pk %}" class="text-danger" style="font-size:.8rem;" onclick="return confirm('Delete?')"><i class="fas fa-trash"></i></a>
+              </div>
+            </div>
+            {% if exp.description %}<p class="text-muted mt-1 mb-0" style="font-size:.85rem;">{{ exp.description|truncatewords:30 }}</p>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="fw-700 mb-0" style="border-left:3px solid var(--primary);padding-left:.75rem;">Work Experience</h6>
+          <a href="{% url 'accounts:add_experience' %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Add</a>
+        </div>
+        <div class="empty-state py-3"><i class="fas fa-briefcase"></i><p class="mb-0">No experience added yet.</p></div>
+      </div>
+      {% endif %}
+
+      <!-- Education -->
+      {% if profile.educations.all %}
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-700 mb-0" style="border-left:3px solid var(--primary);padding-left:.75rem;">Education</h6>
+          <a href="{% url 'accounts:add_education' %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Add</a>
+        </div>
+        {% for edu in profile.educations.all %}
+        <div class="d-flex gap-3 mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div style="width:44px;height:44px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-graduation-cap text-success"></i></div>
+          <div class="flex-fill">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-700">{{ edu.degree }}{% if edu.field_of_study %} in {{ edu.field_of_study }}{% endif %}</div>
+                <div class="text-muted" style="font-size:.85rem;">{{ edu.institution }}{% if edu.gpa %} · GPA: {{ edu.gpa }}{% endif %}</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted" style="font-size:.78rem;">{{ edu.start_year }} – {% if edu.is_current %}Present{% else %}{{ edu.end_year|default:"N/A" }}{% endif %}</span>
+                <a href="{% url 'accounts:delete_education' edu.pk %}" class="text-danger" style="font-size:.8rem;" onclick="return confirm('Delete?')"><i class="fas fa-trash"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="fw-700 mb-0" style="border-left:3px solid var(--primary);padding-left:.75rem;">Education</h6>
+          <a href="{% url 'accounts:add_education' %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Add</a>
+        </div>
+        <div class="empty-state py-3"><i class="fas fa-graduation-cap"></i><p class="mb-0">No education added yet.</p></div>
+      </div>
+      {% endif %}
+
+      <!-- Certifications -->
+      {% if profile.certifications.all %}
+      <div class="card p-4">
+        <h6 class="fw-700 mb-3" style="border-left:3px solid var(--primary);padding-left:.75rem;">Certifications</h6>
+        {% for cert in profile.certifications.all %}
+        <div class="d-flex gap-3 mb-2">
+          <i class="fas fa-certificate text-primary mt-1"></i>
+          <div>
+            <div class="fw-600">{{ cert.name }}</div>
+            <div class="text-muted" style="font-size:.82rem;">{{ cert.issuing_organization }} · {{ cert.issue_date|date:"M Y" }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

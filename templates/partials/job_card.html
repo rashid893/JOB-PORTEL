@@ -1,0 +1,36 @@
+{% load humanize %}
+<div class="job-card h-100">
+  <div class="d-flex gap-3 align-items-start">
+    <img src="{{ job.company.get_logo_url }}" class="company-logo" alt="{{ job.company.name }}"/>
+    <div class="flex-1" style="min-width:0;">
+      <div class="d-flex justify-content-between align-items-start mb-1">
+        <div>
+          <h6 class="job-title mb-0"><a href="{% url 'jobs:job_detail' job.slug %}">{{ job.title }}</a></h6>
+          <a href="{% url 'companies:company_detail' job.company.slug %}" class="company-name d-block" style="color:var(--text-muted);font-size:.83rem;">{{ job.company.name }}</a>
+        </div>
+        <div class="d-flex flex-column gap-1 align-items-end ms-2">
+          {% if job.is_featured %}<span class="badge-featured">Featured</span>{% endif %}
+          {% if job.is_urgent %}<span class="badge-urgent">Urgent</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="job-meta">
+        <span class="badge-meta"><i class="fas fa-map-marker-alt"></i>{{ job.location|default:job.location_text|default:"Remote" }}</span>
+        <span class="badge-meta"><i class="fas fa-clock"></i>{{ job.get_job_type_display }}</span>
+        <span class="badge-meta"><i class="fas fa-layer-group"></i>{{ job.get_experience_level_display }}</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="salary"><i class="fas fa-dollar-sign me-1" style="font-size:.75rem;"></i>{{ job.get_salary_display_str }}</span>
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated and user.is_candidate %}
+          <a href="{% url 'applications:toggle_save_job' job.slug %}" class="btn btn-sm {% if job.id in saved_job_ids %}btn-warning{% else %}btn-outline-secondary{% endif %}" style="padding:.2rem .55rem;" title="Save job">
+            <i class="{% if job.id in saved_job_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+          </a>
+          {% endif %}
+          <span class="posted-time">{{ job.created_at|timesince }} ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

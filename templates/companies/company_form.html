@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block newsletter %}{% endblock %}
+{% block title %}{{ action }} Company – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard:employer_dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active">{{ action }} Company</li>
+    </ol>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="form-card">
+        <h4 class="fw-700 mb-1">{{ action }} Company Profile</h4>
+        <p class="text-muted mb-4">A complete company profile helps attract the best candidates.</p>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Company Name *</label><input type="text" name="name" class="form-control" value="{{ form.name.value|default:'' }}" required/></div>
+            <div class="col-md-6">
+              <label class="form-label">Company Logo</label>
+              {% if company.logo %}<div class="mb-2"><img src="{{ company.logo.url }}" style="height:60px;border-radius:8px;border:1px solid var(--border);padding:4px;" alt="logo"/></div>{% endif %}
+              <input type="file" name="logo" class="form-control" accept="image/*"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cover Image</label>
+              <input type="file" name="cover_image" class="form-control" accept="image/*"/>
+            </div>
+            <div class="col-12"><label class="form-label">Short Description <span class="text-muted fw-400">(max 300 chars)</span></label><textarea name="short_description" class="form-control" rows="2" maxlength="300">{{ form.short_description.value|default:'' }}</textarea></div>
+            <div class="col-12"><label class="form-label">Full Description</label><textarea name="description" class="form-control" rows="5">{{ form.description.value|default:'' }}</textarea></div>
+            <div class="col-md-6"><label class="form-label">Industry</label>{{ form.industry }}</div>
+            <div class="col-md-6"><label class="form-label">Company Size</label>{{ form.company_size }}</div>
+            <div class="col-md-6"><label class="form-label">Founded Year</label><input type="number" name="founded_year" class="form-control" value="{{ form.founded_year.value|default:'' }}" placeholder="e.g. 2010"/></div>
+            <div class="col-md-6"><label class="form-label">Headquarters / Location</label><input type="text" name="headquarters" class="form-control" value="{{ form.headquarters.value|default:'' }}" placeholder="e.g. Lahore, Pakistan"/></div>
+            <div class="col-md-6"><label class="form-label">Website URL</label><input type="url" name="website" class="form-control" value="{{ form.website.value|default:'' }}" placeholder="https://..."/></div>
+            <div class="col-md-6"><label class="form-label">Company Email</label><input type="email" name="email" class="form-control" value="{{ form.email.value|default:'' }}"/></div>
+            <div class="col-md-4"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ form.phone.value|default:'' }}"/></div>
+            <div class="col-md-4"><label class="form-label">LinkedIn URL</label><input type="url" name="linkedin_url" class="form-control" value="{{ form.linkedin_url.value|default:'' }}"/></div>
+            <div class="col-md-4"><label class="form-label">Twitter URL</label><input type="url" name="twitter_url" class="form-control" value="{{ form.twitter_url.value|default:'' }}"/></div>
+          </div>
+          <hr class="divider"/>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save me-1"></i>{{ action }} Company</button>
+            <a href="{% url 'dashboard:employer_dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

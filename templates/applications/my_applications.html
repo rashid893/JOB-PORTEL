@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block newsletter %}{% endblock %}
+{% block title %}My Applications – JobPortal{% endblock %}
+{% block content %}
+<div class="breadcrumb-section"><div class="container"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li><li class="breadcrumb-item active">My Applications</li></ol></div></div>
+<div class="container py-4">
+  <h4 class="page-title mb-4">My Applications</h4>
+  {% if applications %}
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:var(--bg-light);font-size:.82rem;"><tr><th class="ps-3">Job</th><th>Company</th><th>Applied</th><th>Status</th><th>Resume</th></tr></thead>
+        <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="ps-3"><a href="{% url 'jobs:job_detail' app.job.slug %}" class="fw-600 text-dark">{{ app.job.title }}</a></td>
+          <td class="text-muted">{{ app.job.company.name }}</td>
+          <td class="text-muted">{{ app.applied_at|date:"M d, Y" }}</td>
+          <td><span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td>{% if app.resume %}<a href="{{ app.resume.url }}" target="_blank" class="btn btn-xs btn-outline-primary" style="font-size:.78rem;padding:.2rem .5rem;border-radius:5px;"><i class="fas fa-download"></i> Resume</a>{% else %}<span class="text-muted" style="font-size:.82rem;">—</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-file-alt"></i><h5>No applications yet</h5><p><a href="{% url 'jobs:job_list' %}">Browse jobs and apply now!</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}

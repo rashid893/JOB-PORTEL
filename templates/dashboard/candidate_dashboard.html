@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+{% block newsletter %}{% endblock %}
+{% block title %}My Dashboard – JobPortal{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <div class="sidebar d-none d-lg-block">
+      <div class="sidebar-logo">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <img src="{{ request.user.get_profile_picture_url }}" class="avatar" style="width:36px;height:36px;"/>
+          <div>
+            <div style="color:#fff;font-weight:600;font-size:.9rem;">{{ request.user.get_full_name }}</div>
+            <div style="color:rgba(255,255,255,.5);font-size:.75rem;">Candidate</div>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">Main</div>
+        <a href="{% url 'dashboard:candidate_dashboard' %}" class="active"><i class="fas fa-th-large"></i>Dashboard</a>
+        <a href="{% url 'applications:my_applications' %}"><i class="fas fa-file-alt"></i>My Applications</a>
+        <a href="{% url 'applications:saved_jobs' %}"><i class="fas fa-heart"></i>Saved Jobs</a>
+        <a href="{% url 'jobs:job_list' %}"><i class="fas fa-search"></i>Browse Jobs</a>
+        <div class="sidebar-section">Profile</div>
+        <a href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i>My Profile</a>
+        <a href="{% url 'accounts:edit_profile' %}"><i class="fas fa-edit"></i>Edit Profile</a>
+        <div class="sidebar-section">Account</div>
+        <a href="{% url 'accounts:logout' %}" style="color:rgba(255,100,100,.7);"><i class="fas fa-sign-out-alt"></i>Logout</a>
+      </nav>
+    </div>
+
+    <!-- Main content -->
+    <div class="dashboard-content">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h4 class="page-title mb-0">Welcome back, {{ request.user.first_name }}! 👋</h4>
+          <p class="text-muted mb-0" style="font-size:.88rem;">Here's what's happening with your job search.</p>
+        </div>
+        <a href="{% url 'jobs:job_list' %}" class="btn btn-primary btn-sm"><i class="fas fa-search me-1"></i>Find Jobs</a>
+      </div>
+
+      <!-- Profile completion -->
+      {% if profile and completion < 100 %}
+      <div class="card p-3 mb-4" style="border-left:4px solid var(--primary);background:var(--primary-light);">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-600" style="color:var(--primary);">Complete your profile to get noticed</div>
+          <span class="fw-700" style="color:var(--primary);">{{ completion }}%</span>
+        </div>
+        <div class="completion-bar"><div class="completion-fill" style="width:{{ completion }}%;"></div></div>
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary btn-sm mt-2">Complete Profile</a>
+      </div>
+      {% endif %}
+
+      <!-- Stats -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;"><i class="fas fa-paper-plane text-primary"></i></div>
+            <div class="stat-value">{{ total_applied }}</div>
+            <div class="stat-label">Applications</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4;"><i class="fas fa-heart" style="color:var(--success)"></i></div>
+            <div class="stat-value">{{ total_saved }}</div>
+            <div class="stat-label">Saved Jobs</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#ecfeff;"><i class="fas fa-star" style="color:#0891b2;"></i></div>
+            <div class="stat-value">{{ shortlisted }}</div>
+            <div class="stat-label">Shortlisted</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fffbeb;"><i class="fas fa-eye" style="color:var(--accent);"></i></div>
+            <div class="stat-value">{{ profile.profile_views|default:0 }}</div>
+            <div class="stat-label">Profile Views</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Applications -->
+      <div class="card mb-4">
+        <div class="card-body p-0">
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+            <h6 class="fw-700 mb-0">Recent Applications</h6>
+            <a href="{% url 'applications:my_applications' %}" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          {% if applications %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" style="font-size:.88rem;">
+              <thead style="background:var(--bg-light);">
+                <tr><th class="ps-3">Job</th><th>Company</th><th>Applied</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for app in applications %}
+                <tr>
+                  <td class="ps-3"><a href="{% url 'jobs:job_detail' app.job.slug %}" class="fw-600 text-dark">{{ app.job.title }}</a></td>
+                  <td class="text-muted">{{ app.job.company.name }}</td>
+                  <td class="text-muted">{{ app.applied_at|date:"M d, Y" }}</td>
+                  <td><span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state"><i class="fas fa-file-alt"></i><p>No applications yet. <a href="{% url 'jobs:job_list' %}">Find jobs to apply!</a></p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recommended Jobs -->
+      <div class="card">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+          <h6 class="fw-700 mb-0">Recommended Jobs</h6>
+          <a href="{% url 'jobs:job_list' %}" class="btn btn-sm btn-outline-primary">Browse All</a>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for job in recent_jobs %}
+            <div class="col-md-6">{% include 'partials/job_card.html' with job=job %}</div>
+            {% empty %}
+            <div class="col-12 empty-state"><i class="fas fa-briefcase"></i><p>No jobs available yet.</p></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
